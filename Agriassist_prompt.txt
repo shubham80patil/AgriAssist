@@ -1,0 +1,435 @@
+# Project Development Prompt: AgriAssist
+
+Act as a senior Full-Stack AI/ML Engineer and UI/UX Designer. Build a working prototype web application named **AgriAssist – AI-Powered Agricultural Advisory System**.
+
+The objective is to develop a simple but functional test application that demonstrates how farmers can communicate with an AI agricultural assistant using voice or text in Indian regional languages.
+
+This is an initial prototype. Prioritize working AI/ML integration, clean architecture, and a professional user interface. Do not overcomplicate the implementation with features planned for future versions.
+
+---
+
+# 1. Project Overview
+
+**Application Name:** AgriAssist
+
+**Purpose:**
+
+AgriAssist is an AI-powered agricultural advisory application designed to understand farmers' queries in Indian regional languages.
+
+Farmers should be able to:
+- Speak their agricultural queries in Hindi or Kannada.
+- Type their queries in Hindi or Kannada.
+- Convert voice into text using speech recognition.
+- Process noisy text and handle basic transcription errors.
+- Understand the farmer's intent and extract important agricultural information using IndicBERT.
+- Generate understandable agricultural responses using the Gemini API.
+
+The application should have two input modes:
+1. Voice Input
+2. Text Input
+
+Both modes should eventually use the same NLP processing pipeline.
+
+# 2. Technology Stack
+
+Use the following technologies:
+
+**Frontend**
+- React.js with Vite
+- Tailwind CSS
+- Lucide React icons
+- Axios for API communication
+
+**Backend**
+- Python
+- FastAPI
+- Uvicorn
+
+**AI/ML**
+- Whisper Small Vaani Kannada
+- Whisper Small Vaani Hindi
+- IndicBERT (pretrained model, without fine-tuning for now)
+- Gemini API for response generation
+- Python NLP libraries for text preprocessing
+
+**Model Framework**
+- Hugging Face Transformers
+- PyTorch
+- Hugging Face Datasets (if required)
+
+Keep the frontend and backend in separate folders.
+
+# 3. Module 1: Speech Recognition (ASR)
+
+Implement speech recognition using the following two models ONLY:
+
+1. Whisper Small Vaani – Kannada
+2. Whisper Small Vaani – Hindi
+
+Use the appropriate Hugging Face model repositories/checkpoints for the Whisper Small Vaani models. Verify the model IDs and their supported inference interfaces before integration. Do not silently substitute another Whisper model or a generic ASR model.
+
+### Language Selection
+
+Provide a language selector in the frontend with two options:
+
+- Hindi
+- Kannada
+
+Based on the selected language, load and use the corresponding ASR model.
+
+**Expected behaviour:**
+
+- If the user selects Hindi, use Whisper Small Vaani Hindi.
+- If the user selects Kannada, use Whisper Small Vaani Kannada.
+
+### Voice Recording Interface
+
+Provide:
+- Microphone recording button.
+- Start recording functionality.
+- Stop recording functionality.
+- Recording status indicator.
+- Submit audio for transcription.
+- Display transcription result in an editable text area.
+
+Use browser audio recording capabilities to capture audio and send it to the FastAPI backend.
+
+The backend should:
+1. Receive the audio file.
+2. Identify the selected language.
+3. Load the corresponding ASR model.
+4. Generate the transcription.
+5. Return the recognized text to the frontend.
+
+# 4. Module 2: Text Preprocessing and Noise Handling
+
+Implement a basic preprocessing pipeline using Python NLP techniques.
+
+The objective is to handle:
+- Spelling mistakes.
+- Missing or repeated characters.
+- Extra spaces and punctuation.
+- Common ASR transcription errors.
+- Hindi/Kannada and English code-mixed text.
+- Informal and grammatically incorrect farmer queries.
+
+Implement the following preprocessing operations where appropriate:
+
+1. Unicode normalization.
+2. Whitespace normalization.
+3. Basic punctuation cleanup.
+4. Handling repeated characters.
+5. Basic text normalization.
+6. Optional transliteration-aware handling where feasible.
+
+Do not aggressively translate everything into English or remove important agricultural terms.
+
+**Important:** Preserve the original query and create a separate processed version. Do not modify the user's original text.
+
+For the initial prototype, use lightweight preprocessing techniques. Do not implement a complicated spell-correction model.
+
+Also, keep the architecture ready for future noise augmentation experiments involving:
+- Character insertion.
+- Character deletion.
+- Character substitution.
+- Word deletion.
+- Word substitution.
+- Code-mixing variations.
+
+These augmentation techniques will be implemented later during model training and research experiments. For now, provide the necessary modular structure without artificially corrupting every user query during normal inference.
+
+Display the original and preprocessed text in the UI so that we can inspect how the input changes.
+
+# 5. Module 3: NLU – Natural Language Understanding
+
+For now, integrate ONLY the pretrained IndicBERT model.
+
+Do not integrate MuRIL at this stage.
+
+Do not fine-tune IndicBERT yet. Fine-tuning will be implemented in a future version.
+
+### Objective
+
+Use IndicBERT to explore multilingual text representation and basic language understanding for agricultural queries.
+
+We ultimately want to perform two NLU tasks:
+
+**A. Intent Classification**
+
+Identify the intention behind a farmer's query.
+
+Examples of possible intents:
+
+- Disease Identification
+- Pesticide Recommendation
+- Fertilizer Recommendation
+- Irrigation Advice
+- Crop Management
+- Weather-related Farming Query
+- Government Scheme Enquiry
+- General Agricultural Query
+
+**B. Agricultural Entity Extraction**
+
+Extract important information from farmer queries:
+
+- Crop Name
+- Disease Name
+- Disease Symptoms
+- Region / Location
+- Growth Stage
+- Fertilizer
+- Pesticide
+
+### Important Implementation Constraint
+
+IndicBERT is currently a pretrained language model, not an already-trained agricultural intent classifier or NER model.
+
+Do not falsely claim that pretrained IndicBERT can accurately classify agricultural intents or extract agricultural entities without task-specific fine-tuning.
+
+For this initial prototype:
+
+1. Load the pretrained IndicBERT checkpoint from Hugging Face.
+2. Generate contextual text representations or embeddings using the model.
+3. Display the model's output or a meaningful representation of the extracted features.
+4. For the initial intent and entity extraction demonstration, use a separate lightweight rule-based NLP baseline with configurable agricultural keywords and patterns.
+5. Clearly distinguish IndicBERT outputs from the rule-based predictions in the interface.
+
+Keep the NLU implementation modular so that we can later replace the baseline with fine-tuned IndicBERT models for:
+- Intent classification.
+- Token classification / Named Entity Recognition.
+
+
+# 6. Module 4: Generative AI – Gemini API
+
+Use the Gemini API for generating agricultural advisory responses.
+
+For now, Gemini will handle response generation directly.
+
+We will integrate RAG, a verified agricultural knowledge base, and response verification in a later version.
+
+### Gemini's responsibilities
+
+Gemini should:
+
+1. Understand the farmer's original query and extracted agricultural information.
+2. Consider the selected language (Hindi or Kannada).
+3. Generate simple and understandable agricultural advice.
+4. Explain possible next steps.
+5. Ask relevant follow-up questions when essential information is missing.
+6. Recommend consulting a local agricultural expert or KVK when necessary.
+
+### Prompt Engineering
+
+Create a carefully structured system prompt for Gemini.
+
+Gemini should behave as an agricultural advisory assistant.
+
+Its response should:
+- Be farmer-friendly.
+- Avoid unnecessary technical terminology.
+- Be concise and practical.
+- Respond in the farmer's selected language.
+- Consider the crop, symptoms, region, and growth stage when available.
+- Clearly communicate uncertainty.
+- Never invent pesticide dosages, chemical combinations, or unsupported treatment recommendations.
+- Avoid presenting uncertain disease identification as a confirmed diagnosis.
+- Recommend expert consultation for serious or unclear crop problems.
+
+
+# 7. Complete Application Workflow
+
+Implement the following end-to-end workflow.
+
+### Workflow A: Voice Input
+
+1. User opens AgriAssist.
+2. Selects Hindi or Kannada.
+3. Clicks the microphone button.
+4. Speaks an agricultural query.
+5. Stops recording.
+6. Audio is sent to FastAPI.
+7. The corresponding Whisper Small Vaani model converts audio into text.
+8. Transcription is displayed in an editable text area.
+9. User can correct the transcription if required.
+10. User clicks "Analyze Query".
+11. Backend performs text preprocessing.
+12. IndicBERT generates contextual representations.
+13. Rule-based baseline performs initial intent detection and entity extraction.
+14. Extracted information is passed to Gemini along with the original query and selected language.
+15. Gemini generates agricultural advice.
+16. The final response is displayed to the user.
+
+### Workflow B: Text Input
+
+1. User selects Hindi or Kannada.
+2. Types an agricultural query.
+3. Clicks "Analyze Query".
+4. Backend performs preprocessing.
+5. IndicBERT processes the query.
+6. Rule-based baseline extracts intent and agricultural entities.
+7. Gemini generates the final agricultural advisory response.
+8. The response is displayed in the selected language.
+
+Both workflows should use the same backend NLP and response-generation pipeline after receiving the text.
+
+# 8. Frontend UI/UX Requirements
+
+Create a modern, professional, responsive agricultural AI dashboard.
+
+Use the logo already available in the project's `logo` folder.
+
+**Important:** Inspect the existing logo folder and use the actual logo asset. Do not generate a replacement logo or use a random agriculture icon as the main brand logo.
+
+### Design Direction
+
+The design should communicate:
+- Agriculture.
+- Technology.
+- Trust.
+- Simplicity.
+- Accessibility for farmers.
+
+Suggested visual direction:
+- Primary colour: Forest green.
+- Secondary colour: Sky blue.
+- Background: Light neutral / off-white.
+- Cards: White with subtle shadows.
+- Rounded corners.
+- Clean typography.
+- Simple icons.
+
+Avoid excessive gradients, unnecessary dashboard widgets, and clutter.
+
+### Application Layout
+
+**A. Navigation Bar**
+
+Include:
+- AgriAssist logo and application name.
+- Home.
+- About.
+- Language selector.
+
+**B. Hero Section**
+
+Heading:
+
+"Your Smart Agricultural Assistant"
+
+Subheading:
+
+"Ask your farming questions in Hindi or Kannada and get AI-powered agricultural guidance."
+
+Include a visually appealing agriculture-themed background or illustration if appropriate.
+
+**C. Query Input Section**
+
+Create a prominent input card with two tabs:
+
+- Voice Input
+- Text Input
+
+Voice Input:
+- Hindi/Kannada language selection.
+- Microphone recording button.
+- Recording status.
+- Stop recording.
+- Audio submission.
+- Transcription preview.
+- Editable transcription.
+
+Text Input:
+- Multiline text area.
+- Example placeholder in the selected language.
+- Analyze Query button.
+
+Example placeholders:
+
+Hindi:
+"मेरी टमाटर की फसल के पत्ते पीले हो रहे हैं। मुझे क्या करना चाहिए?"
+
+Kannada:
+"ನನ್ನ ಟೊಮೇಟೊ ಗಿಡದ ಎಲೆಗಳು ಹಳದಿಯಾಗುತ್ತಿವೆ. ನಾನು ಏನು ಮಾಡಬೇಕು?"
+
+**D. Processing Results Section**
+
+Once the user submits a query, show the following results in separate cards:
+
+1. Original Query
+2. Preprocessed Query
+3. IndicBERT Processing Status / Representation
+4. Detected Intent
+5. Extracted Agricultural Entities
+
+Clearly label rule-based intent/entity predictions as preliminary baseline results, not fine-tuned IndicBERT predictions.
+
+**E. Agricultural Advisory Section**
+
+Display Gemini's response in a visually distinct card.
+
+Include:
+- Advisory heading.
+- AI-generated answer.
+- Suggested next steps.
+- Safety disclaimer.
+- Selected response language.
+
+The answer should be easy to read and not displayed as a raw JSON response.
+
+**F. Footer**
+
+Include:
+
+"AgriAssist – AI-Powered Agricultural Advisory System"
+
+"Developed as an AI/ML research prototype."
+
+
+
+# 9. Error Handling and Performance
+
+Implement the following:
+
+- Show meaningful errors when microphone permission is denied.
+- Handle empty recordings.
+- Handle unsupported audio formats.
+- Handle model-loading errors.
+- Handle Gemini API failures.
+- Show loading indicators for each processing stage.
+- Prevent duplicate submissions.
+- Handle missing API keys gracefully.
+- Ensure that large models are not loaded repeatedly for every request.
+- Use lazy loading and caching where practical.
+- Add appropriate logging.
+
+If GPU is unavailable, allow CPU inference, while displaying a suitable loading message.
+
+Do not fake successful model inference or return hardcoded AI-generated responses.
+
+If a model cannot be loaded, clearly communicate the issue instead of silently substituting another model.
+
+
+# 10. Future Extensibility
+
+The architecture should allow us to add the following features later without rewriting the application:
+
+1. Fine-tuned IndicBERT for agricultural intent classification.
+2. Fine-tuned IndicBERT for agricultural NER.
+3. MuRIL model integration and comparison with IndicBERT.
+4. ASR noise robustness experiments.
+5. Noise augmentation during training.
+6. RAG-based agricultural knowledge retrieval.
+7. Verified agricultural advisory sources.
+8. Additional Indian regional languages.
+9. Model performance evaluation dashboard.
+10. Confidence scores and uncertainty estimation.
+
+Do not implement these future features now. Only maintain a modular architecture that makes their integration straightforward.
+
+
+**Final Objective:**
+
+Deliver a simple but functional AgriAssist prototype that demonstrates the complete pipeline:
+
+Farmer Voice/Text Input → Whisper Small Vaani ASR (voice only) → Text Preprocessing → IndicBERT Representations + Baseline Intent Classification and Entity Extraction → Gemini API → Agricultural Advisory Response.

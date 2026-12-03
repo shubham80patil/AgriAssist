@@ -1,0 +1,26 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Cached ML models
+backend/model_cache/
+model_cache/
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

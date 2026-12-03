@@ -1,0 +1,29 @@
+Commands to Run AgriAssist
+
+1. Backend (Terminal 1)
+
+cd d:\AgriAssist\backend
+.\venv\Scripts\activate
+python main.py
+
+Runs on http://localhost:8000
+
+2. Frontend (Terminal 2)
+
+cd d:\AgriAssist\frontend npm run dev
+
+http://localhost:5173
+
+
+First-Time Setup (only needed once)
+
+1. Backend:
+cd d:\AgriAssist\backend
+python -m venv venv
+.\venv\Scripts\activate
+pip install fastapi uvicorn python-multipart python-dotenv pydantic-settings google-generativeai google-genai numpy transformers torch librosa soundfile av
+
+2. Frontend:
+
+cd d:\AgriAssist\frontend
+npm install
